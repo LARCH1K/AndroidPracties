@@ -2,12 +2,12 @@ package com.example.androidpracties.gp.presentation.screen
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -78,8 +79,7 @@ fun TeamDetailsScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            onRatingChanged = viewModel::onRatingChanged,
-            onFavoriteToggled = viewModel::onFavoriteToggled
+            onRatingChanged = viewModel::onRatingChanged
         )
     }
 }
@@ -89,47 +89,55 @@ fun TeamDetailsScreen(
 fun TeamDetailsContent(
     state: TeamDetailsViewState,
     modifier: Modifier = Modifier,
-    onRatingChanged: (Float) -> Unit = {},
-    onFavoriteToggled: () -> Unit = {}
+    onRatingChanged: (Float) -> Unit = {}
 ) {
     val context = LocalContext.current
 
     ConstraintLayout(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        val (logo, infoColumn, ratingBar) = createRefs()
+        val (headerRow, infoColumn, ratingBar) = createRefs()
 
-        com.bumptech.glide.integration.compose.GlideImage(
-            model = state.team.logoUrl,
-            contentDescription = "${state.team.teamName} logo",
-            modifier = Modifier.constrainAs(logo) {
-                top.linkTo(parent.top)
-                start.linkTo(parent.start)
-                end.linkTo(parent.end)
-                width = Dimension.value(120.dp)
-                height = Dimension.value(120.dp)
-            }
-        )
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .constrainAs(headerRow) {
+                    top.linkTo(parent.top, margin = 8.dp)
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    width = Dimension.fillToConstraints
+                }
+        ) {
+            com.bumptech.glide.integration.compose.GlideImage(
+                model = state.team.logoUrl,
+                contentDescription = "${state.team.teamName} logo",
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            )
+
+            Text(
+                text = state.team.teamName,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.constrainAs(infoColumn) {
-                top.linkTo(logo.bottom, margin = 16.dp)
+                top.linkTo(headerRow.bottom)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
-                bottom.linkTo(ratingBar.top, margin = 16.dp)
+                bottom.linkTo(ratingBar.top)
                 width = Dimension.fillToConstraints
             }
         ) {
-            Text(
-                text = state.team.teamName,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
             Text("Country: ${state.team.teamNationality}", style = MaterialTheme.typography.bodyLarge)
             Text("First appearance: ${state.team.firstAppearance}", style = MaterialTheme.typography.bodyLarge)
 

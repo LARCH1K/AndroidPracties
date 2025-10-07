@@ -7,21 +7,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF1976D2),
+    primary = Color(0xFFD50000),
     onPrimary = Color.White,
-    secondary = Color(0xFF03A9F4),
+    secondary = Color(0xFF212121),
     onSecondary = Color.White,
-    background = Color(0xFFE3F2FD),
+    background = Color(0xFFF5F5F5),
     onBackground = Color.Black,
-    surface = Color(0xFFE3F2FD),
+    surface = Color(0xFFFFFFFF),
     onSurface = Color.Black,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF90CAF9),
-    secondary = Color(0xFF42A5F5),
-    background = Color(0xFF0D47A1),
-    surface = Color(0xFF0D47A1),
+    primary = Color(0xFFFF1744),
+    onPrimary = Color.White,
+    secondary = Color(0xFFB0BEC5),
+    onSecondary = Color.Black,
+    background = Color(0xFF121212),
+    onBackground = Color.White,
+    surface = Color(0xFF1C1C1C),
+    onSurface = Color.White,
 )
 
 @Composable

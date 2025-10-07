@@ -23,10 +23,6 @@ class TeamDetailsViewModel(
         mutableState.update { it.copy(rating = rating) }
     }
 
-    fun onFavoriteToggled() { // TODO delete
-        mutableState.update { it.copy(isFavorite = !it.isFavorite) }
-    }
-
     fun onBack() {
         topLevelBackStack.removeLast()
     }
