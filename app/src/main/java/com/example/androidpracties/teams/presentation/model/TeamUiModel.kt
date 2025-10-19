@@ -1,4 +1,4 @@
-package com.example.androidpracties.gp.presentation.model
+package com.example.androidpracties.teams.presentation.model
 
 import kotlinx.serialization.Serializable
 
@@ -7,7 +7,7 @@ data class TeamUiModel(
     val teamId: String,
     val teamName: String,
     val teamNationality: String,
-    val firstAppearance: Int,
+    val firstAppearance: Int?,
     val constructorsChampionships: Int?,
     val driversChampionships: Int?,
     val url: String,

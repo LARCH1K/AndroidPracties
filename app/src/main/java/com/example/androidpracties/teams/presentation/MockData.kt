@@ -1,12 +1,12 @@
-package com.example.androidpracties.gp.presentation
+package com.example.androidpracties.teams.presentation
 
-import com.example.androidpracties.gp.presentation.model.TeamUiModel
+import com.example.androidpracties.teams.presentation.model.TeamUiModel
 
 object MockData {
     fun getTeams(): List<TeamUiModel> = listOf(
         TeamUiModel(
             teamId = "mclaren",
-            teamName = "McLaren Formula 1 Team",
+            teamName = "McLaren Formula123 1 Team",
             teamNationality = "Great Britain",
             firstAppearance = 1966,
             constructorsChampionships = 9,

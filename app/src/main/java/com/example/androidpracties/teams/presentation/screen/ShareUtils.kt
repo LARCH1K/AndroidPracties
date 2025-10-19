@@ -1,4 +1,4 @@
-package com.example.androidpracties.gp.presentation.screen
+package com.example.androidpracties.teams.presentation.screen
 
 import android.content.Context
 import android.content.Intent

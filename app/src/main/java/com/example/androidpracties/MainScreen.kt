@@ -21,15 +21,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import com.example.androidpracties.gp.presentation.MockData
-import com.example.androidpracties.gp.presentation.model.TeamUiModel
-import com.example.androidpracties.gp.presentation.screen.TeamDetailsScreen
-import com.example.androidpracties.gp.presentation.screen.TeamListScreen
+import com.example.androidpracties.teams.presentation.MockData
+import com.example.androidpracties.teams.presentation.screen.TeamDetailsScreen
+import com.example.androidpracties.teams.presentation.screen.TeamListScreen
 import com.example.androidpracties.navigation.Route
 import com.example.androidpracties.navigation.TopLevelBackStack
+import com.example.androidpracties.teams.presentation.model.TeamUiModel
 import org.koin.java.KoinJavaComponent.inject
 
 interface TopLevelRoute : Route {
@@ -73,6 +75,10 @@ fun MainScreen() {
             onBack = { topLevelBackStack.removeLast() },
             modifier = Modifier.padding(padding),
             sceneStrategy = dialogStrategy,
+            entryDecorators = listOf(
+                rememberSavedStateNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
             entryProvider = entryProvider {
                 entry<Teams> {
                     TeamListScreen(topLevelBackStack)
@@ -80,10 +86,8 @@ fun MainScreen() {
 
                 entry<TeamDetails>(
                     metadata = DialogSceneStrategy.dialog(DialogProperties())
-                ) { route ->
-                    val team = MockData.getTeams()
-                        .first { it.teamId == route.teamId }
-                    TeamDetailsScreen(team = team)
+                ) {
+                    TeamDetailsScreen(it.teamId)
                 }
 
                 entry<Drivers> {
