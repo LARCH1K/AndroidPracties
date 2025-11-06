@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,13 +16,20 @@ import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,39 +42,51 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.example.androidpracties.teams.data.repository.TeamFavoritesRepository
 import com.example.androidpracties.teams.presentation.model.TeamDetailsViewState
 import com.example.androidpracties.teams.presentation.model.TeamListViewState
+import com.example.androidpracties.teams.presentation.model.TeamUiModel
 import com.example.androidpracties.teams.presentation.viewModel.TeamDetailsViewModel
 import com.example.androidpracties.uikit.FullscreenLoading
 import com.example.androidpracties.uikit.RatingBar
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.getKoin
 import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamDetailsScreen(
     teamId: String,
+    teamFromFav: TeamUiModel? = null
 ) {
-    val viewModel = koinViewModel<TeamDetailsViewModel> {
-        parametersOf(teamId)
-    }
-
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    when (val status = state?.state) {
-        TeamListViewState.State.Loading, null -> FullscreenLoading()
-        is TeamListViewState.State.Error -> TeamDetailsErrorContent(
-            message = status.error,
-            onRetry = { viewModel.loadDetails() },
-            modifier = Modifier
-                .padding(32.dp)
-                .verticalScroll(rememberScrollState())
+    if (teamFromFav != null) {
+        TeamDetailsContent(
+            state = TeamDetailsViewState(
+                team = teamFromFav,
+                state = TeamListViewState.State.Success(listOf(teamFromFav))
+            ),
+            onRatingChanged = {}
         )
-
-        else -> TeamDetailsContent(
-            state = state!!,
-            onRatingChanged = viewModel::onRatingChanged
-        )
+    } else {
+        val viewModel = koinViewModel<TeamDetailsViewModel> {
+            parametersOf(teamId)
+        }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        when (val status = state?.state) {
+            TeamListViewState.State.Loading, null -> FullscreenLoading()
+            is TeamListViewState.State.Error -> TeamDetailsErrorContent(
+                message = status.error,
+                onRetry = { viewModel.loadDetails() },
+                modifier = Modifier
+                    .padding(32.dp)
+                    .verticalScroll(rememberScrollState())
+            )
+            else -> TeamDetailsContent(
+                state = state!!,
+                onRatingChanged = viewModel::onRatingChanged
+            )
+        }
     }
 }
 
@@ -78,6 +98,14 @@ fun TeamDetailsContent(
     onRatingChanged: (Float) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val repo = getKoin().get<TeamFavoritesRepository>()
+    val scope = rememberCoroutineScope()
+
+    var isFavorite by remember(state.team.teamId) { mutableStateOf(false) }
+    LaunchedEffect(state.team.teamId) {
+        isFavorite = repo.isFavorite(state.team.teamId)
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -90,10 +118,29 @@ fun TeamDetailsContent(
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.TopEnd
+                horizontalArrangement = Arrangement.End
             ) {
+                IconButton(
+                    onClick = {
+                        scope.launch {
+                            if (isFavorite) {
+                                repo.removeFavorite(state.team.teamId)
+                                isFavorite = false
+                            } else {
+                                repo.addFavorite(state.team)
+                                isFavorite = true
+                            }
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
+                        contentDescription = if (isFavorite) "Удалить из избранного" else "Добавить в избранное",
+                        tint = if (isFavorite) Color.Yellow else Color.White
+                    )
+                }
                 IconButton(onClick = {
                     shareText(
                         context,
@@ -107,7 +154,6 @@ fun TeamDetailsContent(
                     )
                 }
             }
-
             GlideImage(
                 model = state.team.logoUrl,
                 contentDescription = state.team.teamName,

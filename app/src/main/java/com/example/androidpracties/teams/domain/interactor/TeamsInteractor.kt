@@ -7,6 +7,9 @@ class TeamsInteractor(
 ) {
     suspend fun getTeams() = repository.getTeams()
 
-
     suspend fun getTeamDetails(teamId: String) = repository.getTeamDetails(teamId)
+
+    suspend fun loadTeams() = repository.loadTeams()
+
+    fun getTeamsFlow() = repository.getTeamsFlow()
 }

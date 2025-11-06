@@ -32,6 +32,7 @@ import com.example.androidpracties.teams.presentation.screen.TeamListScreen
 import com.example.androidpracties.navigation.Route
 import com.example.androidpracties.navigation.TopLevelBackStack
 import com.example.androidpracties.teams.presentation.model.TeamUiModel
+import com.example.androidpracties.teams.presentation.screen.FavoriteTeamsScreen
 import org.koin.java.KoinJavaComponent.inject
 
 interface TopLevelRoute : Route {
@@ -42,11 +43,11 @@ data object Teams : TopLevelRoute {
     override val icon = Icons.Default.Face
 }
 
-data object Drivers : TopLevelRoute {
+data object Favorites : TopLevelRoute {
     override val icon = Icons.AutoMirrored.Filled.List
 }
 
-data class TeamDetails(val teamId: String) : Route
+data class TeamDetails(val teamId: String, val team: TeamUiModel? = null) : Route
 
 @Composable
 fun MainScreen() {
@@ -59,7 +60,7 @@ fun MainScreen() {
                 modifier = Modifier.height(100.dp),
                 containerColor = Color.White
             ) {
-                listOf(Teams, Drivers).forEach { route ->
+                listOf(Teams, Favorites).forEach { route ->
                     NavigationBarItem(
                         icon = { Icon(route.icon, null) },
                         label = { Text(route::class.simpleName ?: "") },
@@ -87,11 +88,11 @@ fun MainScreen() {
                 entry<TeamDetails>(
                     metadata = DialogSceneStrategy.dialog(DialogProperties())
                 ) {
-                    TeamDetailsScreen(it.teamId)
+                    TeamDetailsScreen(it.teamId, it.team)
                 }
 
-                entry<Drivers> {
-                    PlaceholderScreen("Второй экран")
+                entry<Favorites> {
+                    FavoriteTeamsScreen(topLevelBackStack)
                 }
             }
         )
