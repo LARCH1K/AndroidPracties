@@ -82,6 +82,7 @@ fun TeamDetailsScreen(
                     .padding(32.dp)
                     .verticalScroll(rememberScrollState())
             )
+
             else -> TeamDetailsContent(
                 state = state!!,
                 onRatingChanged = viewModel::onRatingChanged

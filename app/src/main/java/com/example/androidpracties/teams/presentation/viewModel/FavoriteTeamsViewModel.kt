@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.androidpracties.teams.data.repository.TeamFavoritesRepository
 import com.example.androidpracties.teams.data.repository.toUiModel
 import com.example.androidpracties.teams.presentation.model.TeamUiModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class FavoriteTeamsViewModel(

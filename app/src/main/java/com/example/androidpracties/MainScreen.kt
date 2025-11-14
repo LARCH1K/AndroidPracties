@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,13 +28,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import com.example.androidpracties.teams.presentation.MockData
-import com.example.androidpracties.teams.presentation.screen.TeamDetailsScreen
-import com.example.androidpracties.teams.presentation.screen.TeamListScreen
 import com.example.androidpracties.navigation.Route
 import com.example.androidpracties.navigation.TopLevelBackStack
 import com.example.androidpracties.teams.presentation.model.TeamUiModel
+import com.example.androidpracties.teams.presentation.screen.EditProfileScreen
 import com.example.androidpracties.teams.presentation.screen.FavoriteTeamsScreen
+import com.example.androidpracties.teams.presentation.screen.ProfileScreen
+import com.example.androidpracties.teams.presentation.screen.TeamDetailsScreen
+import com.example.androidpracties.teams.presentation.screen.TeamListScreen
 import org.koin.java.KoinJavaComponent.inject
 
 interface TopLevelRoute : Route {
@@ -45,6 +48,14 @@ data object Teams : TopLevelRoute {
 
 data object Favorites : TopLevelRoute {
     override val icon = Icons.AutoMirrored.Filled.List
+}
+
+data object Profile : TopLevelRoute {
+    override val icon = Icons.Default.Person
+}
+
+data object EditProfile : TopLevelRoute {
+    override val icon = Icons.Default.Edit
 }
 
 data class TeamDetails(val teamId: String, val team: TeamUiModel? = null) : Route
@@ -60,7 +71,7 @@ fun MainScreen() {
                 modifier = Modifier.height(100.dp),
                 containerColor = Color.White
             ) {
-                listOf(Teams, Favorites).forEach { route ->
+                listOf(Teams, Favorites, Profile).forEach { route ->
                     NavigationBarItem(
                         icon = { Icon(route.icon, null) },
                         label = { Text(route::class.simpleName ?: "") },
@@ -93,6 +104,17 @@ fun MainScreen() {
 
                 entry<Favorites> {
                     FavoriteTeamsScreen(topLevelBackStack)
+                }
+
+                entry<EditProfile> {
+                    EditProfileScreen(
+                        topLevelBackStack = topLevelBackStack,
+                        onDone = { topLevelBackStack.removeLast() }
+                    )
+                }
+
+                entry<Profile> {
+                    ProfileScreen(topLevelBackStack = topLevelBackStack)
                 }
             }
         )

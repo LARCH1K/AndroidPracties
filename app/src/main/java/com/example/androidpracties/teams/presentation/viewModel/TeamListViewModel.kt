@@ -15,8 +15,8 @@ import com.example.androidpracties.teams.presentation.model.TeamListViewState
 import com.example.androidpracties.teams.presentation.model.TeamUiModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TeamListViewModel(
@@ -42,6 +42,7 @@ class TeamListViewModel(
         }
         observeFiltersAndTeams()
     }
+
     private fun observeFiltersAndTeams() {
         viewModelScope.launch {
             combine(
@@ -59,16 +60,22 @@ class TeamListViewModel(
             }
         }
     }
+
     fun onApplyFilter(filter: TeamsFilter) {
         viewModelScope.launch {
             filterDataStore.updateFilter(filter)
         }
     }
+
     private fun applyFilter(teams: List<TeamUiModel>, filter: TeamsFilter): List<TeamUiModel> {
         return teams.filter {
             (filter.nationality.isNullOrBlank() || it.teamNationality == filter.nationality)
-                    && (filter.minConstructors == null || (it.constructorsChampionships ?: 0) >= filter.minConstructors)
-                    && (filter.nameQuery.isNullOrBlank() || it.teamName.contains(filter.nameQuery, true))
+                    && (filter.minConstructors == null || (it.constructorsChampionships
+                ?: 0) >= filter.minConstructors)
+                    && (filter.nameQuery.isNullOrBlank() || it.teamName.contains(
+                filter.nameQuery,
+                true
+            ))
         }
     }
 

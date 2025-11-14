@@ -1,7 +1,9 @@
 package com.example.androidpracties.teams.data.local
 
 import android.content.Context
-import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.androidpracties.teams.domain.model.TeamsFilter
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +30,9 @@ class TeamsFilterDataStore(private val context: Context) {
     suspend fun updateFilter(filter: TeamsFilter) {
         context.teamsFilterDataStore.edit { prefs ->
             filter.nationality?.let { prefs[KEY_NATIONALITY] = it } ?: prefs.remove(KEY_NATIONALITY)
-            filter.minConstructors?.let { prefs[KEY_MIN_CONSTRUCTORS] = it } ?: prefs.remove(KEY_MIN_CONSTRUCTORS)
+            filter.minConstructors?.let { prefs[KEY_MIN_CONSTRUCTORS] = it } ?: prefs.remove(
+                KEY_MIN_CONSTRUCTORS
+            )
             filter.nameQuery?.let { prefs[KEY_NAME_QUERY] = it } ?: prefs.remove(KEY_NAME_QUERY)
         }
     }

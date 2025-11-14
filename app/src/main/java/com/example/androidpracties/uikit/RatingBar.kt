@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,7 +27,6 @@ fun RatingBar(
                 tint = if (filled) Color.Yellow else Color.Gray,
                 modifier = Modifier.clickable(
                     onClick = { onRatingChanged(i.toFloat()) },
-                    indication = rememberRipple(),
                     interactionSource = remember { MutableInteractionSource() }
                 )
             )
