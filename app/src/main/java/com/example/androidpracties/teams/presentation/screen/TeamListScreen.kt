@@ -11,7 +11,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,8 +43,6 @@ import com.example.androidpracties.uikit.FullscreenError
 import com.example.androidpracties.uikit.FullscreenLoading
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.getKoin
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.ripple.rememberRipple
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +53,9 @@ fun TeamListScreen(topLevelBackStack: TopLevelBackStack<Route>) {
     val filter by filterDataStore.filterFlow.collectAsState(initial = TeamsFilter())
     val allNationalities = remember(state) {
         when (val curState = state.state) {
-            is TeamListViewState.State.Success -> curState.data.map { it.teamNationality }.distinct()
+            is TeamListViewState.State.Success -> curState.data.map { it.teamNationality }
+                .distinct()
+
             else -> emptyList()
         }
     }
@@ -56,7 +64,7 @@ fun TeamListScreen(topLevelBackStack: TopLevelBackStack<Route>) {
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            TopAppBar(
                 title = { Text("Команды F1") },
                 actions = {
                     Box {
@@ -133,7 +141,6 @@ fun TeamListItem(
         modifier = Modifier
             .clickable(
                 onClick = { onTeamClick(team) },
-                indication = rememberRipple(),
                 interactionSource = remember { MutableInteractionSource() }
             )
             .padding(horizontal = 16.dp)
