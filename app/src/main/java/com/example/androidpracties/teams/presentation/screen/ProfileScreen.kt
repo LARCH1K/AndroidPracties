@@ -1,6 +1,5 @@
 package com.example.androidpracties.teams.presentation.screen
 
-import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,6 +101,15 @@ private fun ProfileContent(
         Text(userProfile.fullName.takeIf { it.isNotBlank() } ?: "ФИО не заполнено",
             style = MaterialTheme.typography.titleLarge
         )
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Время любимой пары: " + (userProfile.favoritePairTime.takeIf {
+                it?.isNotBlank() ?: false
+            } ?: "не установлено"),
+            style = MaterialTheme.typography.bodyMedium
+        )
+
         Text(userProfile.jobTitle.toString(), style = MaterialTheme.typography.bodyLarge)
         Row {
             if (userProfile.resumeUrl?.isNotBlank() == true) {
