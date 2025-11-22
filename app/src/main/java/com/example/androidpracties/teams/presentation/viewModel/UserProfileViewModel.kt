@@ -22,4 +22,14 @@ class UserProfileViewModel(
             userProfileDataStore.saveProfile(profile)
         }
     }
+
+    val profile: StateFlow<UserProfile> = userProfileDataStore.profileFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, UserProfile())
+
+    fun setFavoritePairTime(time: String?) {
+        viewModelScope.launch {
+            val currentProfile = profile.value
+            userProfileDataStore.saveProfile(currentProfile.copy(favoritePairTime = time))
+        }
+    }
 }

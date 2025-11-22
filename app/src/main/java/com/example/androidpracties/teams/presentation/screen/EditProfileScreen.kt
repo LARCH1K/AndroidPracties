@@ -1,6 +1,13 @@
 package com.example.androidpracties.teams.presentation.screen
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.TimePickerDialog
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -14,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +48,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil.compose.AsyncImage
 import com.example.androidpracties.core.FileUtils
+import com.example.androidpracties.core.isValidTime
+import com.example.androidpracties.core.scheduleNotification
 import com.example.androidpracties.navigation.TopLevelBackStack
+import com.example.androidpracties.teams.presentation.receiver.PairNotificationReceiver
 import com.example.androidpracties.teams.presentation.viewModel.UserProfileViewModel
 import org.koin.androidx.compose.koinViewModel
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,16 +73,8 @@ fun EditProfileScreen(
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showChooser by remember { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
-//    var wasInitialized by remember { mutableStateOf(false) }
-//    LaunchedEffect(profile) {
-//        if (!wasInitialized) {
-//            fullName = profile.fullName
-//            jobTitle = profile.jobTitle ?: ""
-//            resumeUrl = profile.resumeUrl ?: ""
-//            avatarUri = profile.avatarUri?.toUri()
-//            wasInitialized = true
-//        }
-//    }
+    var favoritePairTime by rememberSaveable { mutableStateOf(profile.favoritePairTime ?: "") }
+    var timeError by remember { mutableStateOf(false) }
 
     val pickGalleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
@@ -92,6 +97,18 @@ fun EditProfileScreen(
         }
         pendingAction = null
     }
+
+    val calendar = Calendar.getInstance()
+    val timePickerDialog = TimePickerDialog(
+        context,
+        { _, hour, minute ->
+            favoritePairTime = String.format("%02d:%02d", hour, minute)
+            timeError = false
+        },
+        calendar.get(Calendar.HOUR_OF_DAY),
+        calendar.get(Calendar.MINUTE),
+        true
+    )
 
     fun onGalleryClick() {
         pendingAction = { pickGalleryLauncher.launch("image/*") }
@@ -122,16 +139,23 @@ fun EditProfileScreen(
                 },
                 actions = {
                     TextButton(onClick = {
-                        viewModel.saveProfile(
-                            profile.copy(
-                                fullName = fullName,
-                                jobTitle = jobTitle.ifBlank { null },
-                                resumeUrl = resumeUrl.ifBlank { null },
-                                avatarUri = avatarUri?.toString()
-                            )
+                        val finalProfile = profile.copy(
+                            fullName = fullName,
+                            jobTitle = jobTitle.ifBlank { null },
+                            resumeUrl = resumeUrl.ifBlank { null },
+                            avatarUri = avatarUri?.toString(),
+                            favoritePairTime = favoritePairTime
                         )
+                        viewModel.saveProfile(finalProfile)
+                        if (isValidTime(favoritePairTime)) {
+                            scheduleNotification(context, fullName, favoritePairTime)
+                        }
                         onDone()
-                    }) { Text("Готово") }
+                    },
+                        enabled = fullName.isNotBlank() && !timeError && isValidTime(
+                            favoritePairTime
+                        )
+                    ) { Text("Готово") }
                 }
             )
         }
@@ -175,6 +199,25 @@ fun EditProfileScreen(
                 onValueChange = { resumeUrl = it },
                 label = { Text("Ссылка на резюме") },
                 modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = favoritePairTime,
+                onValueChange = {
+                    favoritePairTime = it
+                    timeError = !isValidTime(it)
+                },
+                isError = timeError,
+                label = { Text("Время любимой пары (HH:mm)") },
+                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = {
+                    IconButton(onClick = { timePickerDialog.show() }) {
+                        Icon(Icons.Default.AccessTime, contentDescription = "Выбрать время")
+                    }
+                },
+                supportingText = {
+                    if (timeError) Text("Введите время в формате HH:mm", color = MaterialTheme.colorScheme.error)
+                }
             )
         }
 
